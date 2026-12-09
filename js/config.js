@@ -6,7 +6,7 @@ const CONFIG = {
 
   notify: {
     server: "https://ntfy.sh",
-    topic: "pEvnzK6ttxqI15Bl",
+    topic: "cinta-nq3ggiw6z3ndsmakidapi3",
     yes: { title: "Liza Ananda Putri bilang YA! 💖", message: "Dia menekan YES, I'D LOVE TO! ❤️", tags: ["tada", "heart"], priority: 5 },
     no: { title: "Liza Ananda Putri sudah menjawab 🤍", message: "Dia menekan NO, I'M SORRY. Terima kasih sudah berani jujur.", tags: ["white_heart"], priority: 4 }
   },
