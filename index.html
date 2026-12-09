@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A little website, made just for you ♡</title>
+<meta name="theme-color" content="#ffc8dd">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="clouds" aria-hidden="true"><i style="--t:8%;--s:70s;--dl:-10s"></i><i style="--t:38%;--s:95s;--dl:-60s"></i><i style="--t:72%;--s:80s;--dl:-35s"></i></div>
+
+<header class="hud">
+  <button id="back" class="icon" aria-label="Kembali" hidden>‹</button>
+  <span id="prog">01/04</span>
+  <div class="bar"><b id="barfill"></b></div>
+</header>
+
+<main>
+<section class="stage active" id="s1"><div class="in">
+  <p class="tiny">for <span data-name="herName"></span></p>
+  <h1 id="hero" aria-label="Hey, you..."></h1>
+  <p class="serif big" data-t="welcomeLine"></p>
+  <p class="sub" data-t="welcomeSub"></p>
+  <button class="btn" id="open" data-t="openBtn"></button>
+  <button class="scroll" id="scrollHint" aria-label="Open Your Surprise"><span>scroll</span>⌄</button>
+</div></section>
+
+<section class="stage" id="s2"><div class="in wide">
+  <h2 data-t="galleryTitle"></h2>
+  <div class="grid" id="grid"></div>
+  <button class="btn" id="next2" data-t="galleryNext"></button>
+</div></section>
+
+<section class="stage" id="s3"><div class="in">
+  <p class="serif big" id="letterIntro" data-t="letterIntro"></p>
+  <div class="env" id="env" aria-hidden="true">
+    <div class="back"></div>
+    <div class="mini"><p>♡ ♡ ♡</p></div>
+    <div class="front"></div>
+    <div class="flap"></div>
+    <div class="seal">💗</div>
+  </div>
+  <button class="btn" id="openLetter" data-t="letterOpen"></button>
+  <article class="letter" id="letter"><span id="typed"></span></article>
+  <div class="after" id="after">
+    <button class="btn soft" id="replay">↻ Replay</button>
+    <button class="btn" id="next3" data-t="letterNext"></button>
+  </div>
+</div></section>
+
+<section class="stage" id="s4"><div class="in">
+  <div id="ask">
+    <p class="serif big seq" id="q1" data-t="askIntro"></p>
+    <h2 class="huge seq" id="q2" data-t="question"></h2>
+    <p class="sub seq" id="q3" data-t="askSub"></p>
+    <div class="choices seq" id="q4">
+      <button class="btn yes" id="yes" data-t="yesBtn"></button>
+      <button class="btn soft" id="no" data-t="noBtn"></button>
+    </div>
+  </div>
+  <div class="result glass" id="yesBox" hidden>
+    <h2 data-t="yesTitle"></h2><p class="serif big" data-t="yesSub"></p>
+    <label class="note"><span data-t="yesNote"></span><textarea id="yesNoteText" rows="2" maxlength="300"></textarea></label>
+    <button class="btn" id="yesSend">Send your answer to WhatsApp</button>
+    <p class="hint" id="yesHint" hidden>Tekan <b>Send</b> di WhatsApp ya, pesannya belum terkirim otomatis. <a id="yesFb" target="_blank" rel="noopener">WhatsApp tidak terbuka? Ketuk di sini.</a></p>
+    <button class="link" data-reset>← kembali</button>
+  </div>
+  <div class="result glass" id="noBox" hidden>
+    <h2 data-t="noTitle"></h2><p class="serif big" data-t="noSub"></p>
+    <button class="btn" id="noSend">Send your answer to WhatsApp</button>
+    <p class="hint" id="noHint" hidden>Tekan <b>Send</b> di WhatsApp ya, pesannya belum terkirim otomatis. <a id="noFb" target="_blank" rel="noopener">WhatsApp tidak terbuka? Ketuk di sini.</a></p>
+    <button class="link" data-reset>← kembali</button>
+  </div>
+</div></section>
+</main>
+
+<div id="mp" class="mp">
+  <button id="play" class="icon" aria-label="Putar atau jeda musik">▶</button>
+  <button id="viz" class="viz" aria-label="Atur volume"><i></i><i></i><i></i><i></i></button>
+  <input id="vol" type="range" min="0" max="1" step=".05" value=".5" aria-label="Volume">
+</div>
+<audio id="bgm" preload="none"></audio>
+
+<div id="lb" class="lb" aria-hidden="true">
+  <button class="icon x" aria-label="Tutup">×</button><button class="icon pv" aria-label="Sebelumnya">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="icon nx" aria-label="Berikutnya">›</button>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
