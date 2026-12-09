@@ -133,11 +133,26 @@ function askSequence() {
   const ids = ['q1', 'q2', 'q3', 'q4'], gaps = reduce ? [0, 0, 0, 0] : [300, 2400, 3800, 4800];
   ids.forEach((id, i) => { const e = $('#' + id); e.classList.remove('on'); setTimeout(() => e.classList.add('on'), gaps[i]); });
 }
+function notif(kind) {
+  const f = C.sounds && C.sounds[kind];
+  if (f) { new Audio(f).play().catch(() => {}); return; }
+  // yes = nada naik yang ceria, no = dua nada turun yang lembut
+  const seq = kind === 'yes' ? [[784, 0], [988, .1], [1175, .2], [1568, .3], [2093, .45]] : [[659, 0], [523, .3]];
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)(), t = a.currentTime;
+    seq.forEach(([fr, d]) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = fr;
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(kind === 'yes' ? .2 : .13, t + d + .03); g.gain.exponentialRampToValueAtTime(.001, t + d + (kind === 'yes' ? .6 : .9));
+      o.connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + 1); });
+    setTimeout(() => a.close(), 2000);
+  } catch (e) {}
+}
 function answer(kind) {
+  notif(kind);
+  report(kind);
   $('#ask').classList.add('gone'); const box = $('#' + kind + 'Box'); box.hidden = false; void box.offsetWidth; box.classList.add('show');
   $('#s4').scrollTo({ top: 0 });
   if (kind === 'yes') {
-    document.body.classList.add('yes'); mult = 2.4; chime();
+    document.body.classList.add('yes'); mult = 2.4;
     burst(W / 2, H / 2, 'c', 120, 520); burst(W / 2, H / 2, 'h', 30, 420);
     let n = 0; const iv = setInterval(() => { burst(rnd(0, W), rnd(0, H * .6), 'c', 30, 300); burst(rnd(0, W), rnd(H * .3, H), 'h', 8, 260); if (++n > (reduce ? 1 : 7)) clearInterval(iv); }, 450);
   } else { document.body.classList.add('calm'); mult = .6; }
@@ -147,16 +162,22 @@ $$('[data-reset]').forEach(b => b.onclick = () => {
   document.body.classList.remove('yes', 'calm'); mult = 1; ['yesBox', 'noBox'].forEach(i => { $('#' + i).hidden = true; $('#' + i).classList.remove('show'); }); $('#ask').classList.remove('gone');
 });
 
-/* ---------- WhatsApp (visitor must press Send herself) ---------- */
-function waNumber() { let n = String(C.whatsappNumber).replace(/\D/g, ''); if (n.startsWith('0')) n = '62' + n.slice(1); else if (n.startsWith('8')) n = '62' + n; return n; }
-function waURL(kind, extra) { let m = C.whatsappMessages[kind]; if (extra) m += '\n\n' + extra; return 'https://wa.me/' + waNumber() + '?text=' + encodeURIComponent(m); }
-function sendWA(kind) {
-  const url = waURL(kind, kind === 'yes' ? $('#yesNoteText').value.trim() : '');
-  $('#' + kind + 'Fb').href = url; $('#' + kind + 'Hint').hidden = false;
-  if (!/^62\d{8,13}$/.test(waNumber())) { toast('Nomor WhatsApp belum diatur di config.js'); return; }
-  const w = window.open(url, '_blank'); if (w) w.opener = null;
+/* ---------- notifikasi ke pemilik website (ntfy.sh) ---------- */
+async function report(kind, extra) {
+  const N = C.notify, st = $('#' + (kind === 'no' ? 'no' : 'yes') + 'Status'), base = N[kind === 'no' ? 'no' : 'yes'];
+  st.textContent = '...';
+  const body = { title: base.title, message: base.message + '\n' + new Date().toLocaleString('id-ID'), tags: base.tags, priority: base.priority };
+  try {
+    if (!N.topic || /GANTI/i.test(N.topic)) throw new Error('topic belum diatur');
+    const r = await fetch(N.server || 'https://ntfy.sh', { method: 'POST', body: JSON.stringify({ topic: N.topic, ...body }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    st.textContent = C.text.sentOk.replace('terkirim', 'terkirim ke ' + C.myName);
+  } catch (e) {
+    console.warn('Notifikasi gagal:', e);
+    st.innerHTML = esc(C.text.sentFail) + ' <button class="link" type="button">Coba lagi</button>';
+    $('button', st).onclick = () => report(kind, extra);
+  }
 }
-$('#yesSend').onclick = () => sendWA('yes'); $('#noSend').onclick = () => sendWA('no');
 
 /* ---------- music ---------- */
 const au = $('#bgm'), mp = $('#mp'); au.src = C.music; au.loop = true; au.volume = .5;
@@ -165,6 +186,8 @@ $('#play').onclick = () => { if (au.paused) au.play().catch(() => toast('Musik b
 au.onplay = () => { mp.classList.add('playing'); $('#play').textContent = '❚❚'; };
 au.onpause = () => { mp.classList.remove('playing'); $('#play').textContent = '▶'; };
 $('#viz').onclick = () => mp.classList.toggle('vol');
+// Start music on the very first touch/click/key anywhere (browsers block true autoplay)
+['pointerdown','keydown'].forEach(ev => addEventListener(ev, tryMusic, { once: true }));
 $('#vol').oninput = e => au.volume = e.target.value;
 
 /* ---------- buttons: ripple + magnetic ---------- */
